@@ -1,0 +1,20 @@
+# Normalize all text files to LF in the repository and working tree,
+# regardless of the platform (Windows / macOS) or core.autocrlf setting.
+* text=auto eol=lf
+
+# Windows-only scripts require CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.zip binary
+*.dll binary
+*.exe binary
+*.so binary
+*.dylib binary
