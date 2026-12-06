@@ -1,0 +1,25 @@
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
+
+py_library(
+    name = "utilities",
+    srcs = [
+        "__init__.py",
+        "adder.py",
+        "subtractor.py",
+    ],
+    imports = [".."],
+    visibility = ["//visibility:public"],
+)
+
+py_test(
+    name = "adder_test",
+    srcs = ["adder_test.py"],
+    deps = [":utilities"],
+)
+
+py_test(
+    name = "subtractor_test",
+    srcs = ["subtractor_test.py"],
+    deps = [":utilities"],
+)
