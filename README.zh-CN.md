@@ -36,10 +36,55 @@
 
 ## 环境要求
 
-- Bazel 9.3.3，版本由根目录的 `.bazelversion` 固定。推荐通过 [bazelisk](https://github.com/bazelbuild/bazelisk) 使用 Bazel，它会自动下载 `.bazelversion` 指定的版本
-- 可选：`buildifier`，用于格式化和检查 Bazel 文件
+- **Bazel 9.3.3**，版本由根目录的 `.bazelversion` 固定。请通过 [bazelisk](https://github.com/bazelbuild/bazelisk) 安装，它会读取 `.bazelversion`，自动下载对应版本的 Bazel。
+- **可选：`buildifier`**，用于格式化和检查 Bazel 文件。
 
 只用 Bazel 构建时不需要安装各语言的工具；使用 Cargo、uv、dotnet 等原生工具时才需要。
+
+### macOS（Homebrew）
+
+Intel 和 Apple Silicon 的安装命令相同，只是 Homebrew 的安装位置不同。
+
+**Intel**（Homebrew 安装在 `/usr/local`）：
+
+```bash
+brew install bazelisk buildifier
+```
+
+**Apple Silicon**（Homebrew 安装在 `/opt/homebrew`，先确认它在 `PATH` 中）：
+
+```bash
+eval "$(/opt/homebrew/bin/brew shellenv)"
+brew install bazelisk buildifier
+```
+
+`bazelisk` 会同时提供 `bazel` 命令。它和 Homebrew 的 `bazel` 包冲突，如果之前装过，请先执行 `brew uninstall bazel`。
+
+### Windows（Scoop）
+
+```powershell
+scoop install bazelisk
+```
+
+Scoop 安装后的命令名是 **`bazelisk`**，不是 `bazel`。本文中所有的 `bazel` 命令，在 Windows 上都换成 `bazelisk`，例如 `bazelisk test //...`。（Scoop 里另有一个 `bazel` 包，它是普通的 Bazel，不会读取 `.bazelversion`。）
+
+Scoop 的官方 bucket 里没有 buildifier，可以直接从 buildtools 的发布页下载：
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\bin" | Out-Null
+Invoke-WebRequest https://github.com/bazelbuild/buildtools/releases/download/v10.2.0/buildifier-windows-amd64.exe -OutFile "$HOME\bin\buildifier.exe"
+# 然后把 $HOME\bin 加入 PATH
+```
+
+> 本项目只在 macOS 和 Linux（CI）上测试过。在 Windows 上构建 Rust，还需要安装 Visual Studio Build Tools 并勾选 C++ 工作负载。
+
+### 确认安装
+
+在仓库根目录执行下面的命令，应显示 `Build label: 9.3.3`（Windows 上用 `bazelisk version`）：
+
+```bash
+bazel version
+```
 
 ## 在根目录构建和测试全部内容
 

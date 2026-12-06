@@ -36,10 +36,55 @@ Bazel downloads and manages every toolchain; they are independent of any `cargo`
 
 ## Requirements
 
-- Bazel 9.3.3, pinned by `.bazelversion` in the repo root. Using Bazel through [bazelisk](https://github.com/bazelbuild/bazelisk) is recommended; it downloads the version in `.bazelversion` automatically.
-- Optional: `buildifier`, for formatting and linting Bazel files.
+- **Bazel 9.3.3**, pinned by `.bazelversion` in the repo root. Install it through [bazelisk](https://github.com/bazelbuild/bazelisk), which reads `.bazelversion` and downloads the matching Bazel automatically.
+- **Optional: `buildifier`**, for formatting and linting Bazel files.
 
 Building with Bazel alone needs no language tooling installed; you only need it to use the native tools (Cargo, uv, dotnet).
+
+### macOS (Homebrew)
+
+The commands are the same on Intel and Apple Silicon. Only the Homebrew install location differs.
+
+**Intel** (Homebrew lives in `/usr/local`):
+
+```bash
+brew install bazelisk buildifier
+```
+
+**Apple Silicon** (Homebrew lives in `/opt/homebrew`; make sure it is on your `PATH` first):
+
+```bash
+eval "$(/opt/homebrew/bin/brew shellenv)"
+brew install bazelisk buildifier
+```
+
+The `bazelisk` formula installs the `bazel` command for you. It conflicts with Homebrew's `bazel` formula, so run `brew uninstall bazel` first if you have it.
+
+### Windows (Scoop)
+
+```powershell
+scoop install bazelisk
+```
+
+Scoop installs the command as **`bazelisk`**, not `bazel`. Use `bazelisk` wherever this README says `bazel`, e.g. `bazelisk test //...`. (Scoop's separate `bazel` package is plain Bazel and ignores `.bazelversion`.)
+
+buildifier is not in Scoop's official buckets. Download it from the buildtools releases instead:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\bin" | Out-Null
+Invoke-WebRequest https://github.com/bazelbuild/buildtools/releases/download/v10.2.0/buildifier-windows-amd64.exe -OutFile "$HOME\bin\buildifier.exe"
+# Then add $HOME\bin to your PATH
+```
+
+> This project has only been tested on macOS and Linux (CI). On Windows, building Rust also requires Visual Studio Build Tools with the C++ workload.
+
+### Check the installation
+
+Run this from the repo root. It should report `Build label: 9.3.3` (use `bazelisk version` on Windows):
+
+```bash
+bazel version
+```
 
 ## Build and test everything from the root
 
