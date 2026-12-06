@@ -1,0 +1,6 @@
+load("//apps/dotnet:defs.bzl", "dotnet_library")
+
+dotnet_library(
+    name = "Utilities",
+    srcs = glob(["*.cs"]),
+)

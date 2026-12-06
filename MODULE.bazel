@@ -1,5 +1,6 @@
 bazel_dep(name = "rules_rust", version = "0.75.0")
 bazel_dep(name = "rules_python", version = "2.5.2")
+bazel_dep(name = "rules_dotnet", version = "0.23.0")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 python.toolchain(
@@ -9,3 +10,6 @@ python.toolchain(
 
 python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
 python_config.explicit_init_py(default = True)
+
+dotnet = use_extension("@rules_dotnet//dotnet:extensions.bzl", "dotnet")
+dotnet.toolchain(global_json = "//apps/dotnet:global.json")

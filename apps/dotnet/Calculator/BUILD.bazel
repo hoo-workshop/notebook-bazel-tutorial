@@ -1,0 +1,13 @@
+load("//apps/dotnet:defs.bzl", "dotnet_binary", "dotnet_smoke_test")
+
+dotnet_binary(
+    name = "Calculator",
+    srcs = glob(["*.cs"]),
+    deps = ["//apps/dotnet/Utilities"],
+)
+
+dotnet_smoke_test(
+    name = "CalculatorSmokeTest",
+    srcs = glob(["*.cs"]),
+    deps = ["//apps/dotnet/Utilities"],
+)
