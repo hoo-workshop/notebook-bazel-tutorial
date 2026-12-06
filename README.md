@@ -1,74 +1,76 @@
 # notebook-bazel-tutorial
 
-用 Bazel 管理多语言 monorepo 的学习项目。Rust、Python、.NET 三种语言各实现了同一个简单计算器（`add` / `subtract`）及其单元测试，可以用一条 Bazel 命令统一构建和测试。各语言也保留了原生工具（Cargo、uv、dotnet）的配置。
+English | [简体中文](README.zh-CN.md)
 
-## 目录结构
+A learning project for managing a multi-language monorepo with Bazel. The same simple calculator (`add` / `subtract`) and its unit tests are implemented in Rust, Python and .NET, and all of them can be built and tested with a single Bazel command. Each language also keeps its native tooling (Cargo, uv, dotnet) working.
+
+## Layout
 
 ```
 .
-├── .bazelversion       固定 Bazel 版本（9.3.3）
-├── MODULE.bazel        Bazel 模块：引入各语言的规则集和 toolchain
-├── MODULE.bazel.lock   外部依赖的锁定文件
-├── BUILD.bazel         根包（空）
+├── .bazelversion       Pins the Bazel version (9.3.3)
+├── MODULE.bazel        Bazel module: brings in each language's rule set and toolchain
+├── MODULE.bazel.lock   Lockfile for external dependencies
+├── BUILD.bazel         Root package (empty)
 └── apps/
-    ├── rust/           Rust：calculator（可执行程序）+ utilities（库）
-    ├── python/         Python：calculator（可执行程序）+ utilities（库）
-    └── dotnet/         .NET：Calculator（可执行程序）+ Utilities（库）+ Utilities.Tests（测试）
+    ├── rust/           Rust: calculator (binary) + utilities (library)
+    ├── python/         Python: calculator (binary) + utilities (library)
+    └── dotnet/         .NET: Calculator (binary) + Utilities (library) + Utilities.Tests (tests)
 ```
 
-每种语言的目录下都有一份 `NOTES.md`，详细说明该语言的文件结构和 Bazel 配置：
+Each language directory has a `NOTES.md` that explains its file layout and Bazel setup in detail:
 
 - [apps/rust/NOTES.md](apps/rust/NOTES.md)
 - [apps/python/NOTES.md](apps/python/NOTES.md)
 - [apps/dotnet/NOTES.md](apps/dotnet/NOTES.md)
 
-## 使用的规则集
+## Rule sets
 
-| 语言 | 规则集 | 版本 | toolchain |
+| Language | Rule set | Version | Toolchain |
 |---|---|---|---|
-| Rust | `rules_rust` | 0.75.0 | rules_rust 自带的默认版本 |
+| Rust | `rules_rust` | 0.75.0 | rules_rust's default version |
 | Python | `rules_python` | 2.5.2 | Python 3.12 |
-| .NET | `rules_dotnet` | 0.23.0 | .NET SDK 10.0.401（由 `apps/dotnet/global.json` 指定） |
+| .NET | `rules_dotnet` | 0.23.0 | .NET SDK 10.0.401 (set in `apps/dotnet/global.json`) |
 
-所有 toolchain 都由 Bazel 下载和管理，与本机安装的 `cargo`、`python`、`dotnet` 无关。
+Bazel downloads and manages every toolchain; they are independent of any `cargo`, `python` or `dotnet` installed on your machine.
 
-## 环境要求
+## Requirements
 
-- Bazel 9.3.3，版本由根目录的 `.bazelversion` 固定。推荐通过 [bazelisk](https://github.com/bazelbuild/bazelisk) 使用 Bazel，它会自动下载 `.bazelversion` 指定的版本
-- 可选：`buildifier`，用于格式化和检查 Bazel 文件
+- Bazel 9.3.3, pinned by `.bazelversion` in the repo root. Using Bazel through [bazelisk](https://github.com/bazelbuild/bazelisk) is recommended; it downloads the version in `.bazelversion` automatically.
+- Optional: `buildifier`, for formatting and linting Bazel files.
 
-只用 Bazel 构建时不需要安装各语言的工具；使用 Cargo、uv、dotnet 等原生工具时才需要。
+Building with Bazel alone needs no language tooling installed; you only need it to use the native tools (Cargo, uv, dotnet).
 
-## 在根目录构建和测试全部内容
+## Build and test everything from the root
 
-`//...` 表示整个仓库的所有包，Bazel 会自动调用对应语言的规则集来处理：
+`//...` means every package in the repository. Bazel dispatches each target to the matching language's rule set:
 
 ```bash
-# 构建全部 target（三种语言）
+# Build all targets (all three languages)
 bazel build //...
 
-# 运行全部测试
+# Run all tests
 bazel test //...
 
-# 列出全部 target
+# List all targets
 bazel query //...
 ```
 
-`bazel test //...` 目前会运行 8 个测试 target：
+`bazel test //...` currently runs 8 test targets:
 
-| 语言 | 测试 target |
+| Language | Test targets |
 |---|---|
-| Rust | `//apps/rust/utilities:adder_test`、`//apps/rust/utilities:subtractor_test` |
-| Python | `//apps/python/utilities:adder_test`、`//apps/python/utilities:subtractor_test`、`//apps/python/calculator:calculator_smoke_test` |
-| .NET | `//apps/dotnet/Utilities.Tests:AdderTests`、`//apps/dotnet/Utilities.Tests:SubtractorTests`、`//apps/dotnet/Calculator:CalculatorSmokeTest` |
+| Rust | `//apps/rust/utilities:adder_test`, `//apps/rust/utilities:subtractor_test` |
+| Python | `//apps/python/utilities:adder_test`, `//apps/python/utilities:subtractor_test`, `//apps/python/calculator:calculator_smoke_test` |
+| .NET | `//apps/dotnet/Utilities.Tests:AdderTests`, `//apps/dotnet/Utilities.Tests:SubtractorTests`, `//apps/dotnet/Calculator:CalculatorSmokeTest` |
 
-名字里带 smoke 的是冒烟测试：把可执行程序本身当作测试运行，退出码为 0 即通过，只验证程序能正常运行。
+Targets with "smoke" in their name are smoke tests: they run the binary itself as a test and pass when it exits with code 0. They only check that the program runs.
 
-没有改动的部分会直接使用缓存，结果显示为 `(cached) PASSED`。加上 `--test_output=all` 可以看到每个测试的详细输出。
+Anything that has not changed is served from the cache and shows up as `(cached) PASSED`. Add `--test_output=all` to see each test's full output.
 
-## 运行程序
+## Run the apps
 
-`bazel run` 一次只能运行一个可执行 target，不能使用 `//...`：
+`bazel run` runs exactly one executable target at a time, so `//...` cannot be used:
 
 ```bash
 bazel run //apps/rust/calculator
@@ -76,13 +78,13 @@ bazel run //apps/python/calculator
 bazel run //apps/dotnet/Calculator
 ```
 
-三个程序都会输出 `1 + 1 = 2`。列出全部可执行 target：
+All three print `1 + 1 = 2`. To list every executable target:
 
 ```bash
 bazel query 'kind(".*_binary", //...)'
 ```
 
-## 只处理某一种语言
+## Work on a single language
 
 ```bash
 bazel test //apps/rust/...
@@ -90,25 +92,25 @@ bazel test //apps/python/...
 bazel test //apps/dotnet/...
 ```
 
-## label 写法速查
+## Label cheat sheet
 
-| 写法 | 含义 |
+| Pattern | Meaning |
 |---|---|
-| `//apps/rust/utilities:adder_test` | 一个 target |
-| `//apps/rust/utilities` | 简写，等于 `//apps/rust/utilities:utilities`（target 名与目录名相同时可用） |
-| `//apps/rust/utilities:all` | 该包内的所有 target |
-| `//apps/rust/...` | 该目录及所有子包内的所有 target |
-| `//...` | 整个仓库 |
-| `...`（不带 `//`） | 相对于当前所在目录 |
+| `//apps/rust/utilities:adder_test` | A single target |
+| `//apps/rust/utilities` | Shorthand for `//apps/rust/utilities:utilities` (works when the target name matches the directory name) |
+| `//apps/rust/utilities:all` | Every target in that package |
+| `//apps/rust/...` | Every target in that directory and all its subpackages |
+| `//...` | The whole repository |
+| `...` (without `//`) | Relative to the current directory |
 
-以 `//` 开头的 label 是绝对路径，在仓库里任何目录下执行结果都一样。
+Labels starting with `//` are absolute, so they mean the same thing from any directory in the repository.
 
-## 格式化 Bazel 文件
+## Formatting Bazel files
 
 ```bash
-# 检查格式和 lint（不修改文件）
+# Check formatting and lint (does not modify files)
 buildifier -mode=check -lint=warn -r .
 
-# 格式化并自动修复 lint 问题
+# Format and auto-fix lint issues
 buildifier -lint=fix -r .
 ```

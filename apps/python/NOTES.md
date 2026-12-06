@@ -1,63 +1,67 @@
-# Python + Bazel 学习笔记
+# Python + Bazel notes
 
-本目录用 Bazel 构建一个简单的 Python 计算器，同时保留 uv 配置，两套工具都能运行。
+English | [简体中文](NOTES.zh-CN.md)
 
-## 文件结构
+This directory builds a simple Python calculator with Bazel. The uv configuration is kept as well, so both tools can run it.
+
+## Layout
 
 ```
 apps/python/
-├── NOTES.md                 本笔记
-├── .python-version          uv 使用的 Python 版本（3.12）
-├── pyproject.toml           uv 项目配置（应用，不打包）
-├── uv.lock                  uv 依赖锁定文件
-├── calculator/              可执行程序
-│   ├── BUILD.bazel          py_binary + 冒烟测试 py_test
+├── NOTES.md                 These notes (English)
+├── NOTES.zh-CN.md           Chinese version of these notes
+├── .python-version          Python version used by uv (3.12)
+├── pyproject.toml           uv project configuration (an application, not packaged)
+├── uv.lock                  uv lockfile
+├── calculator/              Binary
+│   ├── BUILD.bazel          py_binary + smoke test py_test
 │   └── main.py
-└── utilities/               库
+└── utilities/               Library
     ├── BUILD.bazel          py_library + py_test × 2
-    ├── __init__.py          包入口，导出 add 和 subtract
+    ├── __init__.py          Package entry point; exports add and subtract
     ├── adder.py
     ├── adder_test.py
     ├── subtractor.py
     └── subtractor_test.py
 ```
 
-布局采用**平铺布局（flat layout）**：包目录直接放在项目根目录下，没有 `src/`。这是一个不发布到 PyPI 的应用，而且 Bazel 不会"安装"包，所以 src 布局的隔离作用在这里用不上。
+The project uses the **flat layout**: package directories sit directly in the project root, with no `src/`. This is an application that is not published to PyPI, and Bazel never "installs" packages, so the isolation a `src/` layout provides would add nothing here.
 
-`apps/python/` 本身没有 `BUILD.bazel`，它只是一个普通目录，不是 Bazel 包。
+`apps/python/` itself has no `BUILD.bazel`; it is a plain directory, not a Bazel package.
 
-## 前提：引入 rules_python
+## Prerequisite: bring in rules_python
 
-Bazel 9 已经没有内置的 Python 规则，`py_binary`、`py_library`、`py_test` 都由 `rules_python` 提供。
+Bazel 9 no longer has built-in Python rules; `py_binary`, `py_library` and `py_test` all come from `rules_python`.
 
-1. **在仓库根目录的 `MODULE.bazel` 里声明依赖和 toolchain**（整个仓库只需写一次）：
+1. **Declare the dependency and toolchain in `MODULE.bazel` at the repo root** (once for the whole repo):
 
    ```python
    bazel_dep(name = "rules_python", version = "2.5.2")
 
    python = use_extension("@rules_python//python/extensions:python.bzl", "python")
    python.toolchain(
-       python_version = "3.12",
        is_default = True,
+       python_version = "3.12",
    )
 
    python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
    python_config.explicit_init_py(default = True)
    ```
 
-   - `python.toolchain`：Bazel 会下载一个独立的 Python 3.12，与本机或 `.venv` 里的 Python 无关。
-   - `explicit_init_py`：关闭"自动补 `__init__.py`"的旧行为（已弃用）。所有 `__init__.py` 都必须自己创建并写进 `srcs`。
+   - `python.toolchain`: Bazel downloads its own Python 3.12, independent of the Python on your machine or in `.venv`.
+   - `is_default = True`: without it, rules_python falls back to its own built-in default version, which is not necessarily 3.12.
+   - `explicit_init_py`: turns off the deprecated behaviour of creating `__init__.py` files automatically. Every `__init__.py` must be created by hand and listed in `srcs`.
 
-2. **在每个 `BUILD.bazel` 开头用 `load` 导入要用的规则**，每个规则一个文件：
+2. **`load` the rules you use at the top of each `BUILD.bazel`**, one file per rule:
 
    ```python
    load("@rules_python//python:py_library.bzl", "py_library")
    load("@rules_python//python:py_test.bzl", "py_test")
    ```
 
-   用到几个规则就 `load` 几个。漏写时会报 `name 'py_test' is not defined`。
+   Load every rule you use. Forgetting one fails with `name 'py_test' is not defined`.
 
-## 各文件说明
+## Files
 
 ### `utilities/BUILD.bazel`
 
@@ -69,20 +73,20 @@ py_library(
         "adder.py",
         "subtractor.py",
     ],
-    imports = [".."],                      # 把 apps/python/ 加进 import 路径
+    imports = [".."],                      # Adds apps/python/ to the import path
     visibility = ["//visibility:public"],
 )
 
 py_test(
-    name = "adder_test",          # 与文件名 adder_test.py 相同，不用写 main
+    name = "adder_test",          # Same as the file name adder_test.py, so no main is needed
     srcs = ["adder_test.py"],
     deps = [":utilities"],
 )
-# subtractor_test 写法相同
+# subtractor_test is the same
 ```
 
-- **`imports = [".."]`**：路径相对于本 BUILD 所在目录，`..` 就是 `apps/python/`。rules_python 默认以仓库根目录为 import 起点，不加这一行就必须写 `from apps.python.utilities import add`。
-- **`srcs` 不包含测试文件**：如果改用 `glob(["*.py"])`，要加上 `exclude = ["*_test.py"]`。
+- **`imports = [".."]`**: the path is relative to this BUILD file's directory, so `..` is `apps/python/`. rules_python imports from the repo root by default; without this line you would have to write `from apps.python.utilities import add`.
+- **Test files are not in `srcs`**: if you switch to `glob(["*.py"])`, add `exclude = ["*_test.py"]`.
 
 ### `calculator/BUILD.bazel`
 
@@ -90,7 +94,7 @@ py_test(
 py_binary(
     name = "calculator",
     srcs = ["main.py"],
-    main = "main.py",          # target 名和文件名不同，必须指定入口
+    main = "main.py",          # The target name differs from the file name, so the entry point must be given
     deps = ["//apps/python/utilities"],
 )
 
@@ -102,8 +106,8 @@ py_test(
 )
 ```
 
-- **冒烟测试（smoke test）**：把 `main.py` 直接当作测试运行，退出码为 0 即 PASSED。它只能验证程序能跑起来，不能验证输出是否正确。
-- `py_test` 不能通过 `deps` 依赖 `py_binary`（`deps` 只接受库），所以要把 `main.py` 直接写进 `srcs`。
+- **Smoke test**: runs `main.py` itself as a test and passes when it exits with code 0. It only checks that the program runs, not that its output is correct.
+- A `py_test` cannot depend on a `py_binary` through `deps` (`deps` only accepts libraries), so `main.py` goes directly into `srcs`.
 
 ### `utilities/__init__.py`
 
@@ -114,32 +118,32 @@ from utilities.subtractor import subtract
 __all__ = ["add", "subtract"]
 ```
 
-作用相当于 Rust 的 `lib.rs`：让调用方可以直接写 `from utilities import add`。
+It plays the same role as Rust's `lib.rs`: callers can write `from utilities import add` directly.
 
-## 常用命令
+## Common commands
 
-| 用途 | Bazel | uv（在 `apps/python/` 下执行） |
+| Task | Bazel | uv (run in `apps/python/`) |
 |---|---|---|
-| 运行 | `bazel run //apps/python/calculator` | `uv run python -m calculator.main` |
-| 测试全部 | `bazel test //apps/python/...` | `uv run python -m unittest discover -t . -s utilities -p "*_test.py"` |
-| 单个测试 | `bazel test //apps/python/utilities:adder_test` | `uv run python -m unittest utilities.adder_test` |
+| Run | `bazel run //apps/python/calculator` | `uv run python -m calculator.main` |
+| Test everything | `bazel test //apps/python/...` | `uv run python -m unittest discover -t . -s utilities -p "*_test.py"` |
+| Single test | `bazel test //apps/python/utilities:adder_test` | `uv run python -m unittest utilities.adder_test` |
 
-用 uv 运行时要用 `python -m calculator.main`，不能直接 `python calculator/main.py`，否则找不到 `utilities`。
+With uv, run `python -m calculator.main`, not `python calculator/main.py`; the latter cannot find `utilities`.
 
-## label 的范围
+## Label scope
 
-| 写法 | 指向 |
+| Pattern | Refers to |
 |---|---|
-| `//apps/python/utilities` | 只有 `utilities` 这一个 target（`:utilities` 的简写） |
-| `//apps/python/utilities:all` | `utilities` 包里所有 target |
-| `//apps/python/...` | `apps/python` 下所有包的所有 target |
+| `//apps/python/utilities` | Only the `utilities` target (shorthand for `:utilities`) |
+| `//apps/python/utilities:all` | Every target in the `utilities` package |
+| `//apps/python/...` | Every target in every package under `apps/python` |
 
-- `bazel test //apps/python/utilities` 会报 `No test targets were found`：简写只指向 `py_library`，不包括包里的测试。
-- 只要命令覆盖的范围里一个测试 target 都没有，`bazel test` 就会报错，加 `--build_tests_only` 也一样。
+- `bazel test //apps/python/utilities` fails with `No test targets were found`: the shorthand points only at the `py_library`, not at the tests in the package.
+- Whenever the pattern covers no test targets at all, `bazel test` fails, even with `--build_tests_only`.
 
-## 要点
+## Key points
 
-- **模块名来自目录路径**：这一点和 Rust 不同。Rust 的 crate 名来自 target 的 `name`，Python 的 import 路径由目录结构和 `imports` 决定。
-- **测试天然独立**：每个 `*_test.py` 是单独的文件，对应一个 `py_test`，不需要像 Rust 那样用 `args` 过滤。但它们都依赖整个 `utilities` 库，所以改动任意一个源文件，所有测试的缓存都会失效。
-- **`py_library` 和 `py_binary` 不要混用**：库用 `py_library`，有入口文件的程序才用 `py_binary`。
-- **两套配置要同步**：新增包或调整目录时，`BUILD.bazel` 和 uv 的运行、测试命令都要相应调整。
+- **Module names come from directory paths**: unlike Rust, where the crate name comes from the target's `name`, Python import paths are determined by the directory layout and `imports`.
+- **Tests are naturally independent**: each `*_test.py` is its own file with its own `py_test`, so there is no need for `args` filtering as in Rust. They all depend on the whole `utilities` library, though, so changing any source file invalidates every test's cache.
+- **Don't mix up `py_library` and `py_binary`**: use `py_library` for libraries and `py_binary` only for programs with an entry point.
+- **Keep both configurations in sync**: when adding packages or moving directories, update both `BUILD.bazel` and the uv run/test commands.
