@@ -1,0 +1,3 @@
+[workspace]
+members = ["calculator", "utilities"]
+resolver = "2"

@@ -1,0 +1,21 @@
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_test")
+
+rust_library(
+    name = "utilities",
+    srcs = glob(["src/**/*.rs"]),
+    crate_root = "src/lib.rs",
+    edition = "2021",
+    visibility = ["//visibility:public"],
+)
+
+rust_test(
+    name = "adder_test",
+    args = ["adder::"],
+    crate = ":utilities",
+)
+
+rust_test(
+    name = "subtractor_test",
+    args = ["subtractor::"],
+    crate = ":utilities",
+)

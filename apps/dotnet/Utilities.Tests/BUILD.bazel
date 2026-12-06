@@ -1,0 +1,13 @@
+load("//apps/dotnet:defs.bzl", "dotnet_test")
+
+dotnet_test(
+    name = "AdderTests",
+    srcs = ["AdderTests.cs"],
+    deps = ["//apps/dotnet/Utilities"],
+)
+
+dotnet_test(
+    name = "SubtractorTests",
+    srcs = ["SubtractorTests.cs"],
+    deps = ["//apps/dotnet/Utilities"],
+)
