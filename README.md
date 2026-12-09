@@ -4,6 +4,8 @@ English | [简体中文](README.zh-CN.md)
 
 A learning project for managing a multi-language monorepo with Bazel. The same simple calculator (`add` / `subtract`) and its unit tests are implemented in Rust, Python and .NET, and all of them can be built and tested with a single Bazel command. Each language also keeps its native tooling (Cargo, uv, dotnet) working.
 
+`terraform/` adds Terraform: `plan` / `apply` for managing a GitHub organization, simulated with a mock provider and local resources so it needs no token or cloud account.
+
 ## Layout
 
 ```
@@ -16,6 +18,10 @@ A learning project for managing a multi-language monorepo with Bazel. The same s
     ├── rust/           Rust: calculator (binary) + utilities (library)
     ├── python/         Python: calculator (binary) + utilities (library)
     └── dotnet/         .NET: Calculator (binary) + Utilities (library) + Utilities.Tests (tests)
+└── terraform/
+    ├── rules/          Terraform binary (per platform) + terraform_root macro
+    ├── github/         GitHub repositories, tested with a mock provider
+    └── demo/           Local stand-in you can really plan / apply
 ```
 
 Each language directory has a `NOTES.md` that explains its file layout and Bazel setup in detail:
@@ -23,6 +29,7 @@ Each language directory has a `NOTES.md` that explains its file layout and Bazel
 - [apps/rust/NOTES.md](apps/rust/NOTES.md)
 - [apps/python/NOTES.md](apps/python/NOTES.md)
 - [apps/dotnet/NOTES.md](apps/dotnet/NOTES.md)
+- [terraform/NOTES.md](terraform/NOTES.md) (Terraform)
 
 ## Rule sets
 
@@ -31,8 +38,9 @@ Each language directory has a `NOTES.md` that explains its file layout and Bazel
 | Rust | `rules_rust` | 0.75.0 | rules_rust's default version |
 | Python | `rules_python` | 2.5.2 | Python 3.12 |
 | .NET | `rules_dotnet` | 0.23.0 | .NET SDK 10.0.401 (set in `apps/dotnet/global.json`) |
+| Terraform | none (`http_archive` + a small macro) | — | Terraform 1.17.3 (set in `MODULE.bazel`) |
 
-Bazel downloads and manages every toolchain; they are independent of any `cargo`, `python` or `dotnet` installed on your machine.
+Bazel downloads and manages every toolchain; they are independent of any `cargo`, `python`, `dotnet` or `terraform` installed on your machine.
 
 ## Requirements
 
@@ -101,13 +109,14 @@ bazel test //...
 bazel query //...
 ```
 
-`bazel test //...` currently runs 8 test targets:
+`bazel test //...` currently runs 10 test targets:
 
 | Language | Test targets |
 |---|---|
 | Rust | `//apps/rust/utilities:adder_test`, `//apps/rust/utilities:subtractor_test` |
 | Python | `//apps/python/utilities:adder_test`, `//apps/python/utilities:subtractor_test`, `//apps/python/calculator:calculator_smoke_test` |
 | .NET | `//apps/dotnet/Utilities.Tests:AdderTests`, `//apps/dotnet/Utilities.Tests:SubtractorTests`, `//apps/dotnet/Calculator:CalculatorSmokeTest` |
+| Terraform | `//terraform/github:test`, `//terraform/demo:test` |
 
 Targets with "smoke" in their name are smoke tests: they run the binary itself as a test and pass when it exits with code 0. They only check that the program runs.
 
@@ -123,7 +132,16 @@ bazel run //apps/python/calculator
 bazel run //apps/dotnet/Calculator
 ```
 
-All three print `1 + 1 = 2`. To list every executable target:
+All three print `1 + 1 = 2`.
+
+The Terraform demo is also driven with `bazel run` (see [terraform/NOTES.md](terraform/NOTES.md)):
+
+```bash
+bazel run //terraform/demo:plan
+bazel run //terraform/demo:apply
+```
+
+To list every executable target:
 
 ```bash
 bazel query 'kind(".*_binary", //...)'

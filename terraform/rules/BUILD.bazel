@@ -1,0 +1,32 @@
+exports_files(["runner.py"])
+
+# Each (os, cpu) pair Terraform publishes a binary for that we support.
+[
+    config_setting(
+        name = "{}_{}".format(os, cpu),
+        constraint_values = [
+            "@platforms//os:" + os,
+            "@platforms//cpu:" + cpu,
+        ],
+    )
+    for os, cpu in [
+        ("macos", "x86_64"),
+        ("macos", "aarch64"),
+        ("linux", "x86_64"),
+        ("linux", "aarch64"),
+        ("windows", "x86_64"),
+    ]
+]
+
+# The Terraform binary for the host platform.
+alias(
+    name = "terraform",
+    actual = select({
+        ":macos_x86_64": "@terraform_darwin_amd64//:terraform",
+        ":macos_aarch64": "@terraform_darwin_arm64//:terraform",
+        ":linux_x86_64": "@terraform_linux_amd64//:terraform",
+        ":linux_aarch64": "@terraform_linux_arm64//:terraform",
+        ":windows_x86_64": "@terraform_windows_amd64//:terraform.exe",
+    }),
+    visibility = ["//visibility:public"],
+)

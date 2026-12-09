@@ -13,3 +13,36 @@ python_config.explicit_init_py(default = True)
 
 dotnet = use_extension("@rules_dotnet//dotnet:extensions.bzl", "dotnet")
 dotnet.toolchain(global_json = "//apps/dotnet:global.json")
+
+# --- Terraform (terraform/) ---
+# Prebuilt Terraform binaries from releases.hashicorp.com, one repo per platform.
+# //terraform/rules:terraform picks the right one with select(), and Bazel only
+# downloads the repo that is actually selected for the current host.
+bazel_dep(name = "platforms", version = "1.1.0")
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+TERRAFORM_VERSION = "1.17.3"
+
+TERRAFORM_SHA256 = {
+    "darwin_amd64": "f5dc415ff9368b0856f3c97c90191bf4715f9f9cfcbd6e9c9926515cd1f9f2c4",
+    "darwin_arm64": "1ec818694f4905a016f34daf131ea6e8a058d1c8fb031eca3b63a19d1f22d184",
+    "linux_amd64": "c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510",
+    "linux_arm64": "f776c79bfd8ab9c2ddef36a2a2c27b8b44f9cd0ab56f7e6ce1e39e5884a985db",
+    "windows_amd64": "21755094fca331f6e29c07f8cb43fbf2827416ed35798eea32fcf6dade10b1b9",
+}
+
+[
+    http_archive(
+        name = "terraform_" + platform,
+        build_file_content = 'exports_files(["{}"])'.format(
+            "terraform.exe" if platform.startswith("windows") else "terraform",
+        ),
+        sha256 = sha256,
+        url = "https://releases.hashicorp.com/terraform/{v}/terraform_{v}_{p}.zip".format(
+            p = platform,
+            v = TERRAFORM_VERSION,
+        ),
+    )
+    for platform, sha256 in TERRAFORM_SHA256.items()
+]

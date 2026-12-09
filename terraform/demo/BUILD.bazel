@@ -1,0 +1,15 @@
+load("//terraform/rules:defs.bzl", "terraform_root")
+
+# A Terraform root you can really plan and apply: it only writes local files.
+#   bazel test //terraform/demo:test
+#   bazel run  //terraform/demo:plan
+#   bazel run  //terraform/demo:apply
+#   bazel run  //terraform/demo:destroy
+terraform_root(
+    name = "demo",
+    srcs = glob(["*.tf"]) + [
+        ".terraform.lock.hcl",
+        "terraform.tfvars",
+        "tests/repositories.tftest.hcl",
+    ],
+)

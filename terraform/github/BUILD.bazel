@@ -1,0 +1,13 @@
+load("//terraform/rules:defs.bzl", "terraform_root")
+
+# Written like code that manages a real GitHub org, but only ever tested here, against a
+# mock provider: bazel test //terraform/github:test
+terraform_root(
+    name = "github",
+    srcs = glob(["*.tf"]) + [
+        ".terraform.lock.hcl",
+        "terraform.tfvars",
+        "tests/repositories.tftest.hcl",
+    ],
+    runnable = False,
+)

@@ -4,6 +4,8 @@
 
 用 Bazel 管理多语言 monorepo 的学习项目。Rust、Python、.NET 三种语言各实现了同一个简单计算器（`add` / `subtract`）及其单元测试，可以用一条 Bazel 命令统一构建和测试。各语言也保留了原生工具（Cargo、uv、dotnet）的配置。
 
+`terraform/` 加入了 Terraform：演示管理 GitHub 组织时的 `plan` / `apply`，用 mock provider 和本地资源模拟，不需要 token 或云账号。
+
 ## 目录结构
 
 ```
@@ -16,6 +18,10 @@
     ├── rust/           Rust：calculator（可执行程序）+ utilities（库）
     ├── python/         Python：calculator（可执行程序）+ utilities（库）
     └── dotnet/         .NET：Calculator（可执行程序）+ Utilities（库）+ Utilities.Tests（测试）
+└── terraform/
+    ├── rules/          Terraform 二进制（按平台下载）+ terraform_root 宏
+    ├── github/         GitHub 仓库，用 mock provider 测试
+    └── demo/           可以真正 plan / apply 的本地替身
 ```
 
 每种语言的目录下都有一份学习笔记（`NOTES.zh-CN.md`，英文版为 `NOTES.md`），详细说明该语言的文件结构和 Bazel 配置：
@@ -23,6 +29,7 @@
 - [apps/rust/NOTES.zh-CN.md](apps/rust/NOTES.zh-CN.md)
 - [apps/python/NOTES.zh-CN.md](apps/python/NOTES.zh-CN.md)
 - [apps/dotnet/NOTES.zh-CN.md](apps/dotnet/NOTES.zh-CN.md)
+- [terraform/NOTES.zh-CN.md](terraform/NOTES.zh-CN.md)（Terraform）
 
 ## 使用的规则集
 
@@ -31,8 +38,9 @@
 | Rust | `rules_rust` | 0.75.0 | rules_rust 自带的默认版本 |
 | Python | `rules_python` | 2.5.2 | Python 3.12 |
 | .NET | `rules_dotnet` | 0.23.0 | .NET SDK 10.0.401（由 `apps/dotnet/global.json` 指定） |
+| Terraform | 无（`http_archive` + 一个小宏） | — | Terraform 1.17.3（在 `MODULE.bazel` 中指定） |
 
-所有 toolchain 都由 Bazel 下载和管理，与本机安装的 `cargo`、`python`、`dotnet` 无关。
+所有 toolchain 都由 Bazel 下载和管理，与本机安装的 `cargo`、`python`、`dotnet`、`terraform` 无关。
 
 ## 环境要求
 
@@ -101,13 +109,14 @@ bazel test //...
 bazel query //...
 ```
 
-`bazel test //...` 目前会运行 8 个测试 target：
+`bazel test //...` 目前会运行 10 个测试 target：
 
 | 语言 | 测试 target |
 |---|---|
 | Rust | `//apps/rust/utilities:adder_test`、`//apps/rust/utilities:subtractor_test` |
 | Python | `//apps/python/utilities:adder_test`、`//apps/python/utilities:subtractor_test`、`//apps/python/calculator:calculator_smoke_test` |
 | .NET | `//apps/dotnet/Utilities.Tests:AdderTests`、`//apps/dotnet/Utilities.Tests:SubtractorTests`、`//apps/dotnet/Calculator:CalculatorSmokeTest` |
+| Terraform | `//terraform/github:test`、`//terraform/demo:test` |
 
 名字里带 smoke 的是冒烟测试：把可执行程序本身当作测试运行，退出码为 0 即通过，只验证程序能正常运行。
 
@@ -123,7 +132,16 @@ bazel run //apps/python/calculator
 bazel run //apps/dotnet/Calculator
 ```
 
-三个程序都会输出 `1 + 1 = 2`。列出全部可执行 target：
+三个程序都会输出 `1 + 1 = 2`。
+
+Terraform 的 demo 同样用 `bazel run` 操作（详见 [terraform/NOTES.zh-CN.md](terraform/NOTES.zh-CN.md)）：
+
+```bash
+bazel run //terraform/demo:plan
+bazel run //terraform/demo:apply
+```
+
+列出全部可执行 target：
 
 ```bash
 bazel query 'kind(".*_binary", //...)'
