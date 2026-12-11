@@ -965,3 +965,10 @@ $RECYCLE.BIN/
 # Additional files built by Visual Studio
 
 # End of https://www.toptal.com/developers/gitignore/api/windows,macos,bazel,dotnetcore,csharp,jetbrains+all,python,rust,go,visualstudiocode,visualstudio
+
+### Terraform (terraform/) ###
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+.fake-github/
