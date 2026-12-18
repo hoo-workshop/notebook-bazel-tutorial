@@ -1,0 +1,29 @@
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+
+diff_test(
+    name = "test_prefixed_hello",
+    failure_message = "Prefixed hello.txt should have the correct prefix",
+    file1 = "//rules_mytext/example:prefixed_hello",
+    file2 = "prefixed_hello.golden.txt",
+)
+
+diff_test(
+    name = "test_suffixed_hello",
+    failure_message = "Suffixed hello.txt should have the correct suffix",
+    file1 = "//rules_mytext/example:suffixed_hello",
+    file2 = "suffixed_hello.golden.txt",
+)
+
+diff_test(
+    name = "test_decorated_hello",
+    failure_message = "Decorated hello.txt should have the correct prefix and suffix",
+    file1 = "//rules_mytext/example:decorated_hello",
+    file2 = "decorated_hello.golden.txt",
+)
+
+diff_test(
+    name = "test_summary_of_prefixed_hello",
+    failure_message = "Summary of prefixed hello.txt should have the correct summary",
+    file1 = "//rules_mytext/example:summary_of_prefixed_hello",
+    file2 = "summary_of_prefixed_hello.golden.txt",
+)

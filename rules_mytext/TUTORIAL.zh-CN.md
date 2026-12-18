@@ -21,7 +21,7 @@ hello.txt ──► text_prefix ──► prefixed_hello.out.txt
                    │
                    │ MyTextInfo(src, file, prefix)
                    ▼
-              text_summary ──► hello_summary.summary.txt
+              text_summary ──► summary_of_prefixed_hello.summary.txt
 ```
 
 ## 课程列表
@@ -195,7 +195,7 @@ cat bazel-bin/rules_mytext/example/prefixed_hello.out.txt
    - `prefix`：实际使用的前缀
 2. 让 `text_prefix` 返回它。
 3. 实现 `text_summary`：只有一个要求 `MyTextInfo` 的属性 `src`，输出 `<name>.summary.txt`。
-4. 在 `example/BUILD.bazel` 里加一个目标 `hello_summary`。
+4. 在 `example/BUILD.bazel` 里加一个目标 `summary_of_prefixed_hello`。
 
 报告里要把两个路径分清楚：原始输入是 *Source File*，`text_prefix` 的输出是 *Prefixed File*。
 
@@ -203,7 +203,7 @@ cat bazel-bin/rules_mytext/example/prefixed_hello.out.txt
 
 ```bash
 bazel build //rules_mytext/example:all
-cat bazel-bin/rules_mytext/example/hello_summary.summary.txt
+cat bazel-bin/rules_mytext/example/summary_of_prefixed_hello.summary.txt
 ```
 
 ```text
@@ -276,7 +276,7 @@ bazel build //rules_mytext/...
 ### 任务
 
 1. 新建 `rules_mytext/tests/`，为两个产物各准备一个 golden 文件。
-2. 为 `//rules_mytext/example:prefixed_hello` 和 `//rules_mytext/example:hello_summary` 各加一个 `diff_test`。
+2. 为 `//rules_mytext/example:prefixed_hello` 和 `//rules_mytext/example:summary_of_prefixed_hello` 各加一个 `diff_test`。
 
 ### 检查点
 

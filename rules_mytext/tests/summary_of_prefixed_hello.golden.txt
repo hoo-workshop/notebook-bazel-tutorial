@@ -1,0 +1,5 @@
+Summary of summary_of_prefixed_hello:
+  Source: rules_mytext/example/hello.txt
+  Output: rules_mytext/example/prefixed_hello.out.txt
+  Prefix: >>> 
+  Suffix: 
