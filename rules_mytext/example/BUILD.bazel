@@ -1,4 +1,4 @@
-load("//rules_mytext/mytext:text_rules.bzl", "text_prefix", "text_summary")
+load("//rules_mytext/mytext:defs.bzl", "text_prefix", "text_summary")
 
 exports_files(["hello.txt"])
 

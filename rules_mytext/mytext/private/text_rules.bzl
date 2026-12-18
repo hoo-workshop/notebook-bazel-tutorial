@@ -1,5 +1,7 @@
 """Rules for rules_mytext."""
 
+visibility(["//rules_mytext/mytext/..."])
+
 MyTextInfo = provider(
     doc = "Information about a text file produced by a rules_mytext rule.",
     fields = {
