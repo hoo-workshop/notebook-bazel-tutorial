@@ -1,5 +1,15 @@
 """Rules for rules_mytext."""
 
+MyTextInfo = provider(
+    doc = "Information about a text file produced by a rules_mytext rule.",
+    fields = {
+        "src": "File: the original input file.",
+        "output": "File: the output file produced by the rule.",
+        "prefix": "string: the prefix used to decorate the text.",
+        "suffix": "string: the suffix used to decorate the text.",
+    },
+)
+
 def _text_prefix_impl(ctx):
     # Analysis phase: nothing is read or written here. We only declare the
     # output and the action that will produce it during the execution phase.
@@ -28,6 +38,26 @@ def _text_prefix_impl(ctx):
         progress_message = "Decorating %{input}",
     )
 
+    return [
+        MyTextInfo(
+            src = src,
+            output = out,
+            prefix = ctx.attr.prefix,
+            suffix = ctx.attr.suffix,
+        ),
+        DefaultInfo(files = depset([out])),
+    ]
+
+def _text_summary_impl(ctx):
+    info = ctx.attr.src[MyTextInfo]
+
+    out = ctx.actions.declare_file(ctx.label.name + ".summary.txt")
+    ctx.actions.write(
+        output = out,
+        content = "Summary of %s:\n  Source: %s\n  Output: %s\n  Prefix: %s\n  Suffix: %s\n" %
+                  (ctx.label.name, info.src.short_path, info.output.short_path, info.prefix, info.suffix),
+    )
+
     return [DefaultInfo(files = depset([out]))]
 
 text_prefix = rule(
@@ -52,4 +82,16 @@ text_prefix = rule(
     Trailing newlines of `src` are dropped before the suffix is added, and the
     output always ends with exactly one newline.
     """,
+)
+
+text_summary = rule(
+    implementation = _text_summary_impl,
+    attrs = {
+        "src": attr.label(
+            mandatory = True,
+            providers = [MyTextInfo],
+            doc = "The text_prefix target to summarize.",
+        ),
+    },
+    doc = """Writes a summary of the given text_prefix target.""",
 )
