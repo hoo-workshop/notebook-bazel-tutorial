@@ -6,6 +6,8 @@ A learning project for managing a multi-language monorepo with Bazel. The same s
 
 `terraform/` adds Terraform: `plan` / `apply` for managing a GitHub organization, simulated with a mock provider and local resources so it needs no token or cloud account.
 
+`rules_mytext/` is a step-by-step tutorial for writing your own Bazel rule set from scratch: rules, providers, tests, a Go tool and toolchains. See [rules_mytext/TUTORIAL.md](rules_mytext/TUTORIAL.md).
+
 ## Layout
 
 ```
@@ -22,6 +24,8 @@ A learning project for managing a multi-language monorepo with Bazel. The same s
     ├── rules/          Terraform binary (per platform) + terraform_root macro
     ├── github/         GitHub repositories, tested with a mock provider
     └── demo/           Local stand-in you can really plan / apply
+└── rules_mytext/
+    └── TUTORIAL.md     Lesson plan for writing a custom rule set (you write the code)
 ```
 
 Each language directory has a `NOTES.md` that explains its file layout and Bazel setup in detail:
@@ -30,6 +34,7 @@ Each language directory has a `NOTES.md` that explains its file layout and Bazel
 - [apps/python/NOTES.md](apps/python/NOTES.md)
 - [apps/dotnet/NOTES.md](apps/dotnet/NOTES.md)
 - [terraform/NOTES.md](terraform/NOTES.md) (Terraform)
+- [rules_mytext/TUTORIAL.md](rules_mytext/TUTORIAL.md) (custom rule set tutorial)
 
 ## Rule sets
 

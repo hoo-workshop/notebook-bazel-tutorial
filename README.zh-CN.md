@@ -6,6 +6,8 @@
 
 `terraform/` 加入了 Terraform：演示管理 GitHub 组织时的 `plan` / `apply`，用 mock provider 和本地资源模拟，不需要 token 或云账号。
 
+`rules_mytext/` 是一个从零开始编写 Bazel 自定义规则集的分步教程：规则、Provider、测试、Go 工具和 toolchain。详见 [rules_mytext/TUTORIAL.zh-CN.md](rules_mytext/TUTORIAL.zh-CN.md)。
+
 ## 目录结构
 
 ```
@@ -22,6 +24,8 @@
     ├── rules/          Terraform 二进制（按平台下载）+ terraform_root 宏
     ├── github/         GitHub 仓库，用 mock provider 测试
     └── demo/           可以真正 plan / apply 的本地替身
+└── rules_mytext/
+    └── TUTORIAL.zh-CN.md   自定义规则集的课程大纲（代码由你自己写）
 ```
 
 每种语言的目录下都有一份学习笔记（`NOTES.zh-CN.md`，英文版为 `NOTES.md`），详细说明该语言的文件结构和 Bazel 配置：
@@ -30,6 +34,7 @@
 - [apps/python/NOTES.zh-CN.md](apps/python/NOTES.zh-CN.md)
 - [apps/dotnet/NOTES.zh-CN.md](apps/dotnet/NOTES.zh-CN.md)
 - [terraform/NOTES.zh-CN.md](terraform/NOTES.zh-CN.md)（Terraform）
+- [rules_mytext/TUTORIAL.zh-CN.md](rules_mytext/TUTORIAL.zh-CN.md)（自定义规则集教程）
 
 ## 使用的规则集
 
