@@ -21,7 +21,7 @@ hello.txt ──► text_prefix ──► prefixed_hello.out.txt
                    │
                    │ MyTextInfo(src, file, prefix)
                    ▼
-              text_summary ──► hello_summary.summary.txt
+              text_summary ──► summary_of_prefixed_hello.summary.txt
 ```
 
 ## Lessons
@@ -195,7 +195,7 @@ Pass structured data from `text_prefix` to a second rule, `text_summary`, with y
    - `prefix`: the applied prefix
 2. Return it from `text_prefix`.
 3. Implement `text_summary` with one attribute, `src`, that requires `MyTextInfo`, and writes `<name>.summary.txt`.
-4. Add a target `hello_summary` in `example/BUILD.bazel`.
+4. Add a target `summary_of_prefixed_hello` in `example/BUILD.bazel`.
 
 Keep the two paths clearly apart in the report: the original input is the *source file*, the output of `text_prefix` is the *prefixed file*.
 
@@ -203,7 +203,7 @@ Keep the two paths clearly apart in the report: the original input is the *sourc
 
 ```bash
 bazel build //rules_mytext/example:all
-cat bazel-bin/rules_mytext/example/hello_summary.summary.txt
+cat bazel-bin/rules_mytext/example/summary_of_prefixed_hello.summary.txt
 ```
 
 ```text
@@ -276,7 +276,7 @@ Add tests that compare the generated files with expected ones. These tests becom
 ### Tasks
 
 1. Create `rules_mytext/tests/` with golden files for both outputs.
-2. Add a `diff_test` for `//rules_mytext/example:prefixed_hello` and one for `//rules_mytext/example:hello_summary`.
+2. Add a `diff_test` for `//rules_mytext/example:prefixed_hello` and one for `//rules_mytext/example:summary_of_prefixed_hello`.
 
 ### Checkpoint
 

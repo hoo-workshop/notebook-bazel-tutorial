@@ -15,6 +15,10 @@ indent_size = 4
 [*.md]
 trim_trailing_whitespace = false
 
+# Golden files are compared byte for byte by diff_test; keep trailing spaces
+[*.golden.txt]
+trim_trailing_whitespace = false
+
 # YAML convention / buf style / terraform fmt
 [*.{yml,yaml,proto,tf,tfvars,hcl}]
 indent_size = 2

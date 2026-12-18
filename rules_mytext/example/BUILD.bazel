@@ -1,5 +1,7 @@
 load("//rules_mytext/mytext:defs.bzl", "text_prefix", "text_summary")
 
+package(default_visibility = ["//rules_mytext/tests:__pkg__"])
+
 exports_files(["hello.txt"])
 
 text_prefix(
