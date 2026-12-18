@@ -28,7 +28,7 @@ hello.txt ──► text_prefix ──► prefixed_hello.out.txt
 
 | # | 课程 | 关键概念 | 检查点 |
 | :--- | :--- | :--- | :--- |
-| 0 | [Bazel 是怎么构建的](#第-0-课bazel-是怎么构建的) | 构建阶段、package、label、rule 与 macro | `bazel query //rules_mytext/...` |
+| 0 | [Bazel 是怎么构建的](#第-0-课bazel-是怎么构建的) | 构建阶段、package、label、rule 与 macro | `bazel query '//rules_mytext/...:*'` |
 | 1 | [第一个规则：`text_prefix`](#第-1-课第一个规则text_prefix) | `rule()`、`attrs`、`declare_file`、`run_shell`、`args()`、`DefaultInfo` | `bazel build //rules_mytext/example:prefixed_hello` |
 | 2 | [规则之间传数据：Provider](#第-2-课规则之间传数据provider) | `provider()`、`providers = [...]`、`ctx.actions.write` | `bazel build //rules_mytext/example:all` |
 | 3 | [整理成规则集](#第-3-课整理成规则集) | `defs.bzl` 与 `private/`、`visibility`、`bzl_library` | `bazel build //rules_mytext/...` |
@@ -106,9 +106,17 @@ rules_mytext/
 ### 检查点
 
 ```bash
-bazel query //rules_mytext/...
-bazel query 'kind("source file", //rules_mytext/...)'
+bazel query '//rules_mytext/...:*'
 ```
+
+```text
+//rules_mytext:BUILD.bazel
+//rules_mytext/example:BUILD.bazel
+//rules_mytext/example:hello.txt
+//rules_mytext/mytext:BUILD.bazel
+```
+
+注意末尾的 `:*`。`//pkg/...` 和 `//pkg:all` 这两种写法**只匹配规则目标**，所以此时运行 `bazel query //rules_mytext/...` 会输出 `Empty results`：现在还没有规则，只有文件。`:*`（也可以写成 `:all-targets`）会把文件目标也包含进来。两种都试一下，对比结果。
 
 ### 常见错误
 
@@ -116,7 +124,8 @@ bazel query 'kind("source file", //rules_mytext/...)'
 
 ### 练习
 
-- `bazel query //...` 会列出仓库里所有目标。一共有哪些 package？为什么 `terraform/` 本身不是 package？
+- 做完第 1 课后再运行一次 `bazel query //rules_mytext/...`。这次出现了什么？为什么？
+- `bazel query //...` 会列出仓库里所有的规则目标。一共有哪些 package？为什么 `terraform/` 本身不是 package？
 
 ---
 

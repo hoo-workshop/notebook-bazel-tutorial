@@ -28,7 +28,7 @@ hello.txt ──► text_prefix ──► prefixed_hello.out.txt
 
 | # | Lesson | Key concepts | Checkpoint |
 | :--- | :--- | :--- | :--- |
-| 0 | [How Bazel builds](#lesson-0-how-bazel-builds) | phases, packages, labels, rule vs macro | `bazel query //rules_mytext/...` |
+| 0 | [How Bazel builds](#lesson-0-how-bazel-builds) | phases, packages, labels, rule vs macro | `bazel query '//rules_mytext/...:*'` |
 | 1 | [Your first rule: `text_prefix`](#lesson-1-your-first-rule-text_prefix) | `rule()`, `attrs`, `declare_file`, `run_shell`, `args()`, `DefaultInfo` | `bazel build //rules_mytext/example:prefixed_hello` |
 | 2 | [Passing data between rules: providers](#lesson-2-passing-data-between-rules-providers) | `provider()`, `providers = [...]`, `ctx.actions.write` | `bazel build //rules_mytext/example:all` |
 | 3 | [Organizing a rule set](#lesson-3-organizing-a-rule-set) | `defs.bzl` vs `private/`, `visibility`, `bzl_library` | `bazel build //rules_mytext/...` |
@@ -106,9 +106,17 @@ Understand what Bazel does with your `BUILD` files before you write any Starlark
 ### Checkpoint
 
 ```bash
-bazel query //rules_mytext/...
-bazel query 'kind("source file", //rules_mytext/...)'
+bazel query '//rules_mytext/...:*'
 ```
+
+```text
+//rules_mytext:BUILD.bazel
+//rules_mytext/example:BUILD.bazel
+//rules_mytext/example:hello.txt
+//rules_mytext/mytext:BUILD.bazel
+```
+
+Note the `:*`. The patterns `//pkg/...` and `//pkg:all` match **rule targets only**, so `bazel query //rules_mytext/...` prints `Empty results` at this point: there are no rules yet, only files. `:*` (also spelled `:all-targets`) includes file targets too. Try both and compare.
 
 ### Common mistakes
 
@@ -116,7 +124,8 @@ bazel query 'kind("source file", //rules_mytext/...)'
 
 ### Exercise
 
-- `bazel query //...` lists every target in the repo. Which packages are there, and why is `terraform/` itself not one of them?
+- Run `bazel query //rules_mytext/...` again after lesson 1. What appears now, and why?
+- `bazel query //...` lists every rule target in the repo. Which packages are there, and why is `terraform/` itself not one of them?
 
 ---
 
