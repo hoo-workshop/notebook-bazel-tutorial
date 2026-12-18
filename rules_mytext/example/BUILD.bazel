@@ -1,4 +1,4 @@
-load("//rules_mytext/mytext:text_rules.bzl", "text_prefix")
+load("//rules_mytext/mytext:text_rules.bzl", "text_prefix", "text_summary")
 
 exports_files(["hello.txt"])
 
@@ -19,4 +19,9 @@ text_prefix(
     src = "hello.txt",
     prefix = ">>> ",
     suffix = " <<<",
+)
+
+text_summary(
+    name = "summary_of_prefixed_hello",
+    src = ":prefixed_hello",
 )
