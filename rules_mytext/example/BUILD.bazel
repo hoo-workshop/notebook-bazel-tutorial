@@ -1,1 +1,22 @@
+load("//rules_mytext/mytext:text_rules.bzl", "text_prefix")
+
 exports_files(["hello.txt"])
+
+text_prefix(
+    name = "prefixed_hello",
+    src = "hello.txt",
+    prefix = ">>> ",
+)
+
+text_prefix(
+    name = "suffixed_hello",
+    src = "hello.txt",
+    suffix = " <<<",
+)
+
+text_prefix(
+    name = "decorated_hello",
+    src = "hello.txt",
+    prefix = ">>> ",
+    suffix = " <<<",
+)
