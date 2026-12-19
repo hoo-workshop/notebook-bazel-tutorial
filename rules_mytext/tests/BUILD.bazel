@@ -1,4 +1,7 @@
 load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load(":text_rules_test.bzl", "text_rules_test_suite")
+
+text_rules_test_suite(name = "text_rules_tests")
 
 diff_test(
     name = "test_prefixed_hello",
