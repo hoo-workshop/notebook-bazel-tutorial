@@ -26,36 +26,41 @@ def _action_test_impl(ctx):
     # Check that the action's mnemonic is correct
     asserts.equals(env, "TextPrefix", action.mnemonic)
 
-    # Prefix and suffix are passed as separate arguments. Check membership
-    # rather than positions: the leading "/bin/bash -c ..." goes away once
-    # the shell is replaced by a Go tool in lesson 6.
+    # Prefix and suffix are passed as separate arguments. Membership checks
+    # do not depend on how the tool is run: they passed with the shell
+    # (lessons 1-5) and still pass with the Go tool (lesson 6).
     asserts.true(env, ">>> " in action.argv, "prefix missing from argv")
     asserts.true(env, " <<<" in action.argv, "suffix missing from argv")
 
     # inputs and outputs are depsets: convert them to lists first
     inputs = action.inputs.to_list()
     outputs = action.outputs.to_list()
-    asserts.equals(env, ["hello.txt"], [f.basename for f in inputs])
+
+    # ctx.actions.run adds the executable (and its runfiles) to the inputs by
+    # itself, so the inputs are more than the [src] the rule passed. Check
+    # the two that matter instead of the exact list, whose extra entries
+    # depend on the platform.
+    input_names = [f.basename for f in inputs]
+    asserts.true(env, "hello.txt" in input_names, "src missing from inputs")
+    asserts.true(env, "prefix_tool" in input_names, "tool missing from inputs")
     asserts.equals(env, ["provider_subject.out.txt"], [f.basename for f in outputs])
 
-    # Learning aid: the exact argv of the run_shell action, one element per
-    # line. This block is tied to the shell implementation: delete it in
-    # lesson 6, when the action runs a Go tool instead of /bin/bash.
+    # Learning aid: the exact argv of the action, one element per line.
+    # Since lesson 6 the action runs the Go tool directly: no /bin/bash, no
+    # command string, and every value is passed as a "--flag value" pair.
     info = analysistest.target_under_test(env)[MyTextInfo]
     argv = action.argv
-    asserts.equals(env, 8, len(argv))
-    asserts.equals(env, "/bin/bash", argv[0])  # the shell
-    asserts.equals(env, "-c", argv[1])  # "run the next argument as a script"
-    asserts.equals(
-        env,
-        'printf "%s%s%s\\n" "$1" "$(cat "$2")" "$3" > "$4"',
-        argv[2],  # the command string from text_rules.bzl
-    )
-    asserts.equals(env, "", argv[3])  # $0: placeholder added by run_shell
-    asserts.equals(env, ">>> ", argv[4])  # $1: prefix
-    asserts.equals(env, info.src.path, argv[5])  # $2: input file
-    asserts.equals(env, " <<<", argv[6])  # $3: suffix
-    asserts.equals(env, info.output.path, argv[7])  # $4: output file
+    asserts.equals(env, 9, len(argv))
+    if len(argv) == 9:  # asserts do not stop the test: guard the indexing
+        asserts.true(
+            env,
+            argv[0].endswith("/prefix_tool"),  # the Go tool (exec config path)
+            "argv[0] should be the prefix_tool binary, got " + argv[0],
+        )
+        asserts.equals(env, ["--prefix", ">>> "], argv[1:3])
+        asserts.equals(env, ["--suffix", " <<<"], argv[3:5])
+        asserts.equals(env, ["--src", info.src.path], argv[5:7])
+        asserts.equals(env, ["--out", info.output.path], argv[7:9])
     return analysistest.end(env)
 
 def _summary_action_test_impl(ctx):

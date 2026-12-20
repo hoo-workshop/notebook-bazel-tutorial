@@ -20,19 +20,19 @@ def _text_prefix_impl(ctx):
     # Name the output after the target so two targets in one package never clash.
     out = ctx.actions.declare_file(ctx.label.name + ".out.txt")
 
-    # args() quotes values safely. Files are turned into their paths.
-    # In the shell command below they become $1, $2, $3 and $4.
+    # Each value becomes its own argv element and reaches the tool as is: no
+    # shell parses it, so spaces, quotes and "$" need no escaping. Files are
+    # turned into their paths.
     args = ctx.actions.args()
-    args.add(ctx.attr.prefix)
-    args.add(src)
-    args.add(ctx.attr.suffix)
-    args.add(out)
+    args.add("--prefix", ctx.attr.prefix)
+    args.add("--suffix", ctx.attr.suffix)
+    args.add("--src", src)
+    args.add("--out", out)
 
-    # "$(cat "$2")" drops the file's trailing newlines, so the suffix lands on
-    # the same line as the last line of text. printf then adds exactly one
-    # newline at the end. ("\\n" in Starlark reaches the shell as "\n".)
-    ctx.actions.run_shell(
-        command = 'printf "%s%s%s\\n" "$1" "$(cat "$2")" "$3" > "$4"',
+    # Run the Go tool directly. Bazel adds the executable and its runfiles to
+    # the action's inputs by itself, so only src is listed here.
+    ctx.actions.run(
+        executable = ctx.executable._tool,
         arguments = [args],
         inputs = [src],
         outputs = [out],
@@ -77,6 +77,14 @@ text_prefix = rule(
         "suffix": attr.string(
             default = "",
             doc = "Text to put after the file's content, on the same line as its last line.",
+        ),
+        # Private (leading "_"): users cannot set it, so it always uses the
+        # default. cfg = "exec" builds the tool for the machine that runs the
+        # action, which matters when building for another platform.
+        "_tool": attr.label(
+            default = "//rules_mytext/mytext/private/prefix_tool",
+            executable = True,
+            cfg = "exec",
         ),
     },
     doc = """Writes `<prefix><content of src><suffix>` to `<name>.out.txt`.
