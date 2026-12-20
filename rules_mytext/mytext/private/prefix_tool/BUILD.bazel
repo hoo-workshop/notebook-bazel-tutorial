@@ -1,0 +1,9 @@
+"""Prefix tool for the mytext rules."""
+
+load("@rules_go//go:def.bzl", "go_binary")
+
+go_binary(
+    name = "prefix_tool",
+    srcs = ["main.go"],
+    visibility = ["//rules_mytext/mytext:__subpackages__"],
+)
